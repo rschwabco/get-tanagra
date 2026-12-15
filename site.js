@@ -59,9 +59,45 @@ enlarge.onclick = e => {
 }
 dialog.onclick = e => { if (e.target === dialog || e.target.closest('button')) dialog.close() }
 
+// Keep the narrated film independent of the scroll-controlled model. Only a
+// deliberate play or a direct film link loads the full-resolution video.
+const film = $('#film'), watch = $('.film-link'), movie = $('video', film)
+function showFilm(autoplay) {
+  if (film.open) return
+  cancel()
+  film.showModal()
+  if (!movie.src || movie.error) {
+    $('p', film).hidden = true
+    movie.poster = $('.hardware').currentSrc || $('.hardware').src
+    movie.src = watch.href
+  }
+  if (movie.ended) movie.currentTime = 0
+  if (autoplay) movie.play().catch(() => {}) // native controls remain available
+  else movie.preload = 'metadata'
+}
+watch.onclick = event => {
+  if (!film.showModal || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+  event.preventDefault()
+  showFilm(true)
+}
+movie.addEventListener('error', () => { $('p', film).hidden = false })
+film.onclick = event => {
+  if (event.target === film || event.target.closest('button')) film.close()
+}
+film.onclose = () => {
+  movie.pause()
+  if (location.hash === '#film') history.replaceState(null, '', location.pathname + location.search)
+  wake()
+}
+function filmLink() {
+  if (location.hash === '#film' && film.showModal) showFilm(false)
+  else if (film.open) film.close()
+}
+addEventListener('hashchange', filmLink)
+
 // One render of the practice project, sampled in either direction. The same
 // playhead drives the range, the chapter copy and the in-scene callouts.
-const story = $('.story'), frame = $('.scene'), still = $('.standin'), video = $('video')
+const story = $('.story'), frame = $('.scene'), still = $('.standin'), video = $('.plate video')
 const scrub = $('.scrub input'), demo = $('#demo'), progress = $('#position')
 const chapters = all('.chapters button'), captions = all('.chapters p')
 const positions = [.12,.729,1]
@@ -162,7 +198,7 @@ for (const type of ['wheel','touchstart','pointerdown','keydown']) addEventListe
 demo.addEventListener('pointerdown',e => e.stopPropagation())
 demo.addEventListener('touchstart',e => e.stopPropagation())
 demo.addEventListener('keydown',e => e.stopPropagation())
-$('.tour-link').onclick = e => {
+$('.cue').onclick = e => {
   e.preventDefault()
   stop()
   jump = true
@@ -250,7 +286,7 @@ function ribbon(t) {
 let raf=0,last=0
 function paint(time) {
   raf=0
-  if (moving && (heroPosition<1 || footerPosition>0) && !document.hidden) raf=requestAnimationFrame(paint)
+  if (moving && !film.open && (heroPosition<1 || footerPosition>0) && !document.hidden) raf=requestAnimationFrame(paint)
   if (time - last < 30 && raf) return
   last=time
   const t=moving?time/1000:1
@@ -313,3 +349,4 @@ addEventListener('pageshow',measure)
 document.fonts.ready.then(measure)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();else wake()})
 applyMotion()
+filmLink()

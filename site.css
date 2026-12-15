@@ -16,14 +16,14 @@ h1,h2{font-weight:550;text-wrap:balance}
 .skip:focus{top:1rem}
 header{position:fixed;inset:0 0 auto;z-index:10;transition:background .3s,border-color .3s;border-bottom:1px solid transparent}
 header.solid,header.expanded{background:#030609e8;backdrop-filter:blur(18px);border-color:#ffffff14}
-.bar,nav,.brand,.tools,.pill,.round,.tour-link,.cue,.footline,.actions,footer,.read,.full{display:flex;align-items:center}
+.bar,nav,.brand,.tools,.pill,.round,.film-link,.cue,.footline,.actions,footer,.read,.full{display:flex;align-items:center}
 .bar{height:var(--nav);justify-content:space-between;gap:clamp(32px,4vw,72px)}
 .brand{font-size:25px;font-weight:630;gap:10px;letter-spacing:-.055em}
 nav{gap:clamp(24px,3vw,46px);margin-left:auto}
 nav a,footer a,.read{display:inline-flex;align-items:center;gap:6px;transition:color .2s}
 nav a{font-size:14px;font-weight:495;color:#e2e6ed;text-shadow:0 1px 7px #000}
 nav .icon{font-size:15px;opacity:.72}
-nav a:hover,footer a:hover,.cue:hover,.tour-link:hover{color:var(--mint)}
+nav a:hover,footer a:hover,.cue:hover,.film-link:hover{color:var(--mint)}
 .pill,.round,.full{justify-content:center;transition:background .22s,transform .22s,color .22s,border-color .22s;border:1px solid #ffffff4a;background:#09101560;border-radius:100px;backdrop-filter:blur(12px)}
 .pill{gap:9px;line-height:1;font-weight:580;letter-spacing:-.02em;white-space:nowrap}
 .small{height:40px;padding:0 18px;font-size:14px}
@@ -55,8 +55,6 @@ nav a:hover,footer a:hover,.cue:hover,.tour-link:hover{color:var(--mint)}
 .pin strong{display:block;color:var(--mint);font-size:16px;margin-bottom:3px}
 .lead{z-index:1;pointer-events:none;padding-top:36px}
 .lead a,.lead p,.lead h1{pointer-events:auto;width:fit-content}
-.lead .eyebrow{gap:10px}
-.lead .eyebrow a:hover{color:white}
 h1{font-size:min(5.95vw,111px);line-height:1.035;letter-spacing:-.069em}
 h1 em{font-style:normal;background:linear-gradient(105deg,#fff 20%,#cef6ee 70%,#93f2db);background-clip:text;-webkit-text-fill-color:transparent}
 .lead p{max-width:min(36vw,525px);margin-top:clamp(22px,2vw,38px);font-size:clamp(18px,1.36vw,24px);line-height:1.55;letter-spacing:-.022em;color:#c6cdd5;text-wrap:pretty;text-shadow:0 1px 9px #02050a}
@@ -64,11 +62,11 @@ h1 em{font-style:normal;background:linear-gradient(105deg,#fff 20%,#cef6ee 70%,#
 .main{padding:0 25px 1px 22px;height:55px;gap:10px;background:var(--mint);color:#051610;box-shadow:inset 0 1px #ffffff5c,0 2px 16px #56dfc20c;font-size:16px;font-weight:625}
 .main .icon{font-size:21px;margin-bottom:2px}
 .main:hover{background:#bcffec;transform:translateY(-2px)}
-.pill:active,.tour-link:active{transform:translateY(1px)}
-.tour-link{font-size:15px;gap:10px;font-weight:530;color:white;transition:color .2s}
+.pill:active,.film-link:active{transform:translateY(1px)}
+.film-link{font-size:15px;gap:10px;font-weight:530;color:white;transition:color .2s}
 .round,.full{width:38px;height:38px;color:#fff}
-.tour-link .round{width:33px;height:33px;font-size:15px}
-.tour-link:hover .round{color:var(--mint);border-color:var(--mint)}
+.film-link .round{width:33px;height:33px;font-size:15px}
+.film-link:hover .round{color:var(--mint);border-color:var(--mint)}
 .requirements{font-size:13px;color:#a5b0ba;display:flex;gap:10px;margin-top:17px;align-items:center}
 .requirements b{color:#849098;font-weight:500}
 .footline{position:absolute;inset:auto 0 5%;justify-content:space-between;color:#bac4ce;pointer-events:none;z-index:1}
@@ -136,6 +134,17 @@ h2{font-size:clamp(49px,4.9vw,90px);letter-spacing:-.062em;line-height:1.035}
 #zoom::backdrop{background:#000e;backdrop-filter:blur(14px)}
 #zoom img{width:100%;display:block;border-radius:8px;box-shadow:0 0 0 1px var(--rule)}
 #zoom button{position:fixed;right:2vw;top:2vh;transform:rotate(45deg);background:#04080cee}
+.film-link{white-space:nowrap}
+.runtime{font:12px/1.4 var(--mono);color:#b8c4cb;letter-spacing:-.03em}
+#film{position:fixed;padding:0;border:0;overflow:visible;width:min(94vw,calc((100dvh - 98px)*16/9),1680px);max-width:none;max-height:none;background:transparent;color:var(--bright)}
+#film::backdrop{background:#010407f0;backdrop-filter:blur(18px)}
+#film video{display:block;width:100%;aspect-ratio:16/9;background:#030609;border-radius:8px;box-shadow:0 0 0 1px var(--rule),0 24px 92px #0009}
+#film .film-bar{position:absolute;bottom:calc(100% + 8px);display:flex;align-items:center;justify-content:space-between;width:100%;font-weight:570}
+#film .runtime{margin-left:10px}
+#film button{transform:rotate(45deg);width:34px;height:34px}
+#film p{position:absolute;inset:35% 0 auto;font-size:14px;text-align:center;background:#030609;padding:8px}
+#film p a{color:var(--mint);text-decoration:underline}
+@media(max-width:640px),(min-width:901px) and (max-width:1090px){.film-link .runtime{display:none}}
 body:has(dialog[open]){overflow:hidden}
 #get{position:relative;isolation:isolate;text-align:center;padding:clamp(130px,16vw,265px) 0 clamp(70px,13svh,174px)}
 #threads{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
@@ -183,8 +192,6 @@ footer .brand{margin-right:auto;font-size:19px;color:var(--bright)}
   .pin.token{left:58%;top:69%}
   .pin.token [role=tooltip]{right:auto;left:-16px}
   .lead{text-align:center;position:relative;padding-top:max(115px,12svh)}
-  .lead .eyebrow{justify-content:center;margin-bottom:16px}
-  .lead .eyebrow:before{display:none}
   h1{font-size:clamp(55px,8.25vw,76px);margin:auto}
   .lead p{margin:20px auto 0;max-width:510px}
   .actions,.requirements{justify-content:center}
@@ -238,8 +245,8 @@ footer .brand{margin-right:auto;font-size:19px;color:var(--bright)}
   .actions{gap:17px}
   .main{height:48px;padding:0 18px;gap:8px;font-size:15px}
   .main .icon{font-size:18px}
-  .tour-link{font-size:14px;gap:7px}
-  .tour-link .round{width:26px;height:26px;font-size:12px}
+  .film-link{font-size:14px;gap:7px}
+  .film-link .round{width:26px;height:26px;font-size:12px}
   .requirements{font-size:12px;gap:7px;margin-top:14px}
   .stage{height:59%}
   .world{width:max(156vw,850px,94svh);left:52%;top:50%}
@@ -280,13 +287,15 @@ footer .brand{margin-right:auto;font-size:19px;color:var(--bright)}
   .lead{padding-top:max(103px,11svh)}
   .actions{gap:14px}
   .main{padding:0 15px;font-size:14px}
-  .tour-link{font-size:13px}
+  .film-link{font-size:13px}
   .pin.store{left:83%}
   .hero{height:max(100svh,760px)}
   .choices{padding-bottom:120px}
 }
 @media(max-width:370px){
-  .tour-link{display:none}
+  .actions{gap:9px}
+  .film-link{gap:4px;font-size:12px}
+  .main{padding-inline:11px;gap:5px;font-size:13px}
   .pin.store{left:80%}
   .pin.selector{left:79%}
   .choices strong,.chapters button{font-size:13px}

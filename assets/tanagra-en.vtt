@@ -1,0 +1,163 @@
+WEBVTT
+
+00:00.493 --> 00:03.018
+You learn a lot about software by accident.
+
+00:03.409 --> 00:05.275
+You go in to change one little thing,
+
+00:05.275 --> 00:07.425
+and somewhere along the way you go,
+
+00:07.437 --> 00:09.769
+“Oh, that’s where that happens.”
+
+00:10.655 --> 00:12.930
+When you hand that work off to a coding agent,
+
+00:12.930 --> 00:15.399
+it gets to do a lot of that figuring out.
+
+00:15.600 --> 00:17.239
+And now you’ve got a few of them going,
+
+00:17.239 --> 00:19.707
+and so does everybody else on your team.
+
+00:20.228 --> 00:22.322
+You can get a ton done in a morning,
+
+00:22.322 --> 00:24.893
+and somehow know less about how it all works
+
+00:24.893 --> 00:26.588
+than you did when you sat down.
+
+00:27.707 --> 00:29.766
+That’s where Tanagra came from.
+
+00:30.380 --> 00:32.450
+You can have an agent read through your project
+
+00:32.450 --> 00:35.920
+and build a model of how your software actually works.
+
+00:37.016 --> 00:39.484
+This is one way of looking at that model.
+
+00:39.936 --> 00:41.972
+Each of these machines is a component,
+
+00:41.983 --> 00:44.156
+and its shape comes from what it does.
+
+00:44.884 --> 00:46.761
+Like, this one picks a path.
+
+00:47.552 --> 00:49.861
+This one sends work down all three.
+
+00:50.723 --> 00:53.317
+And when you pull back, you can follow one thing
+
+00:53.317 --> 00:55.342
+all the way through and still see
+
+00:55.342 --> 00:57.492
+all the other places it could’ve gone.
+
+00:58.035 --> 00:59.264
+Normally, you’d have to keep
+
+00:59.264 --> 01:01.414
+all those relationships in your head.
+
+01:01.932 --> 01:03.809
+Here, you can just look at them.
+
+01:04.725 --> 01:08.081
+And you can see everybody’s work in that same space.
+
+01:08.730 --> 01:11.472
+Each of these layers is a session with an agent.
+
+01:11.959 --> 01:13.529
+You can see who’s working where,
+
+01:13.529 --> 01:16.270
+and how the parts they’re changing fit together.
+
+01:17.249 --> 01:18.488
+Here’s a quick example.
+
+01:19.086 --> 01:21.259
+These are three versions of an app.
+
+01:21.396 --> 01:22.920
+They used to ship separately.
+
+01:23.584 --> 01:25.290
+Put those two changes together,
+
+01:25.290 --> 01:28.474
+and if one version’s late, they all wait.
+
+01:29.298 --> 01:30.504
+That’s pretty easy to miss
+
+01:30.504 --> 01:32.768
+when you’re looking at one change at a time.
+
+01:34.042 --> 01:36.272
+What’s nice about having a model of the software
+
+01:36.272 --> 01:38.626
+is you can draw it a few different ways.
+
+01:39.133 --> 01:41.010
+Let’s stay with that same component.
+
+01:42.132 --> 01:45.078
+Here you can see everything that feeds into it.
+
+01:46.537 --> 01:47.914
+And here you get a feel for
+
+01:47.914 --> 01:50.177
+how far a change to it might reach.
+
+01:51.311 --> 01:53.587
+Sometimes, the most useful thing to see
+
+01:53.587 --> 01:55.600
+is where the agent’s unsure.
+
+01:56.198 --> 01:57.552
+Like that dotted line.
+
+01:57.746 --> 01:59.622
+It couldn’t verify the connection.
+
+02:01.103 --> 02:04.026
+After a while, you start to pick up the vocabulary.
+
+02:05.250 --> 02:07.742
+This is a completely different project.
+
+02:08.302 --> 02:10.099
+And you can probably already tell
+
+02:10.099 --> 02:11.430
+what’s about to happen.
+
+02:12.621 --> 02:14.760
+You get to take what you learned about one system
+
+02:14.760 --> 02:16.796
+with you into the next one.
+
+02:18.529 --> 02:21.679
+We spend reasoning tokens to build software.
+
+02:21.679 --> 02:23.945
+Now we spend them to understand it.
