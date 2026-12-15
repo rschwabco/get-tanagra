@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#04070b">
+  <meta name="color-scheme" content="dark">
+  <title>Tanagra for Mac — See how your software works</title>
+  <meta name="description" content="Explore a codebase as a working system. Trace requests, compare agent sessions and see where changes meet. Download Tanagra for Apple silicon Macs.">
+  <link rel="canonical" href="https://rschwabco.github.io/get-tanagra/">
+  <meta property="og:title" content="Tanagra for Mac — See how your software works">
+  <meta property="og:description" content="Follow a request through your codebase. See how changes from different coding agents fit together.">
+  <meta property="og:image" content="https://rschwabco.github.io/get-tanagra/assets/share.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:url" content="https://rschwabco.github.io/get-tanagra/">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/svg+xml" href="mark.svg">
+  <link rel="preload" as="font" type="font/woff2" href="assets/inter.woff2" crossorigin>
+  <link rel="stylesheet" href="site.css">
+  <script src="site.js" defer></script>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="symbols">
+    <symbol id="apple" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M17.1 1c0 1.22-.43 2.47-1.25 3.42-.86 1.04-2.2 1.77-3.52 1.66-.15-1.15.48-2.55 1.28-3.44C14.49 1.67 15.88 1 17.1 1ZM20.7 17.55c-.45 1.05-.67 1.5-1.27 2.39-.87 1.33-2.1 2.98-3.61 3-1.35.01-1.72-.89-3.58-.88-1.85.01-2.27.9-3.61.88-1.5-.02-2.68-1.51-3.55-2.84-2.44-3.68-2.72-8.05-1.23-10.4 1.06-1.67 2.74-2.66 4.34-2.66 1.63 0 2.67.92 4 .92 1.3 0 2.1-.92 3.98-.92 1.42 0 2.92.78 4 2.12-3.5 1.96-2.93 6.96.53 8.39Z"/></symbol>
+    <symbol id="diagonal" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></symbol>
+    <symbol id="down" viewBox="0 0 24 24"><path d="M12 4v16m-6-6 6 6 6-6"/></symbol>
+    <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><path d="M8 6v12M16 6v12" stroke-width="3.5"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" d="M7 5v14l12-7z"/></symbol>
+  </svg>
+  <a class="skip" href="#main">Skip to content</a>
+  <header>
+    <div class="wrap bar">
+      <a class="brand" href="#top" aria-label="Tanagra home"><img src="mark.svg" alt="" width="32" height="32">Tanagra</a>
+      <nav id="nav" aria-label="Main">
+        <a href="#model">How it works</a>
+        <a href="#lenses">Lenses</a>
+        <a href="https://rschwabco.github.io/tanagra-guide/">User guide <svg class="icon"><use href="#diagonal"/></svg></a>
+      </nav>
+      <div class="tools">
+        <a class="pill small" href="https://github.com/rschwabco/get-tanagra/releases/latest/download/Tanagra-arm64.dmg">
+          <svg class="icon"><use href="#download"/></svg>Download
+        </a>
+        <button class="menu js" type="button" aria-label="Menu" aria-controls="nav" aria-expanded="false"><span></span><span></span></button>
+      </div>
+    </div>
+  </header>
+  <main id="main">
+    <section id="top" class="hero" aria-labelledby="title">
+      <div class="stage">
+        <div class="world">
+          <picture>
+            <source media="(max-width:680px)" srcset="assets/foundry-sm.webp">
+            <img class="hardware" src="assets/foundry.webp" width="1672" height="941" fetchpriority="high" alt="An orange selector points down a glowing conveyor, routing tokens through a network of connected machines.">
+          </picture>
+          <canvas id="rays" aria-hidden="true"></canvas>
+          <div class="pins js">
+            <div class="pin selector">
+              <button type="button" aria-label="Inspect the router" aria-expanded="false" aria-controls="about-router"><svg class="icon"><use href="#plus"/></svg></button>
+              <div id="about-router" role="tooltip"><strong>Router</strong>Chooses a path for each request. The arrow shows which way this one goes.</div>
+            </div>
+            <div class="pin store">
+              <button type="button" aria-label="Inspect the store" aria-expanded="false" aria-controls="about-store"><svg class="icon"><use href="#plus"/></svg></button>
+              <div id="about-store" role="tooltip"><strong>Store</strong>Keeps information that other components can read or update.</div>
+            </div>
+            <div class="pin token">
+              <button type="button" aria-label="Inspect the token" aria-expanded="false" aria-controls="about-token"><svg class="icon"><use href="#plus"/></svg></button>
+              <div id="about-token" role="tooltip"><strong>Token</strong>Follow a single request or event as it passes from one component to the next.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="wrap lead">
+        <h1 id="title">See how your<br><em>software works.</em></h1>
+        <p>Tanagra turns your codebase into an interactive model. Follow a request and see how changes from different agents fit together.</p>
+        <div class="actions">
+          <a class="pill main" href="https://github.com/rschwabco/get-tanagra/releases/latest/download/Tanagra-arm64.dmg"><svg class="icon"><use href="#apple"/></svg>Download for Mac</a>
+          <a href="#model" class="tour-link"><span class="round"><svg class="icon"><use href="#play"/></svg></span>See it in action</a>
+        </div>
+        <div class="requirements">Version 1.2.1 <b>·</b> Apple silicon <b>·</b> macOS 13+</div>
+      </div>
+      <div class="wrap footline">
+        <a href="#model" class="cue"><svg class="icon"><use href="#down"/></svg>Scroll to explore</a>
+        <button id="motion" class="round js" type="button" aria-label="Pause motion" title="Pause motion"><svg class="icon"><use href="#pause"/></svg></button>
+      </div>
+    </section>
+    <section class="story" id="model" aria-labelledby="how">
+      <div class="scene wrap">
+        <div class="exhibit">
+          <div class="eyebrow">How it works</div>
+          <h2 id="how">One system. <br>Many agents.</h2>
+          <p>Compare sessions, branches or commits on the same model of your software.</p>
+          <div class="chapters">
+            <section>
+              <h3><button type="button" aria-expanded="true" aria-controls="explain-0"><span>01</span>Trace a path</button></h3>
+              <p id="explain-0">Each machine represents a component. Its shape tells you what it does. Follow the light to see where work splits and where it comes back together.</p>
+            </section>
+            <section>
+              <h3><button type="button" aria-expanded="false" aria-controls="explain-1"><span>02</span>Separate the changes</button></h3>
+              <p id="explain-1">Lift each session onto its own plane. See who changed each component and how its behavior differs from the version below.</p>
+            </section>
+            <section>
+              <h3><button type="button" aria-expanded="false" aria-controls="explain-2"><span>03</span>See the impact</button></h3>
+              <p id="explain-2">One agent starts three paths in parallel. Another waits for all three results. Now the slowest path sets the pace for everything downstream.</p>
+            </section>
+          </div>
+        </div>
+        <div class="interactive">
+          <div class="plate">
+            <img src="assets/planes.webp" class="standin" loading="lazy" alt="Two agents change the paths that run in parallel and the point where they rejoin." width="1664" height="1456">
+            <video playsinline muted aria-hidden="true" preload="none" width="1664" height="1456"></video>
+            <div class="callouts">
+              <div class="tag launch">Codex<span>Start all paths</span></div>
+              <div class="tag join">Claude Code<span>Wait for all</span></div>
+            </div>
+          </div>
+          <div class="scrub js">
+            <button class="round" id="demo" aria-label="Play example" title="Play example"><svg class="icon"><use href="#play"/></svg></button>
+            <input type="range" aria-label="Trace the system and compare changes" min="0" max="1000" step="1" value="0">
+            <span id="position">01 / 03</span>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section id="lenses" class="wrap" aria-labelledby="different">
+      <div class="eyebrow">Visual vocabularies</div>
+      <h2 id="different">Ten lenses, one model.</h2>
+      <p class="intro">Switch lenses without losing your place. Here are four ways to read the same system.</p>
+      <div class="lens-grid">
+        <div class="choices" role="group" aria-label="Choose a lens">
+          <button aria-pressed="true" data-id="organism">
+            <svg class="icon" viewBox="0 0 32 32"><path d="M14 4C2 2-2 23 11 22c8-1 5 6 12 5s8-12 3-15-6 4-8-3c0-2-2-4-4-5Z"/><circle cx="11" cy="13" r="3"/><circle cx="23" cy="20" r="2"/></svg>
+            <span><strong>Organism</strong><span>Read a component by its shape. Three inputs converge on a single cell before work can continue.</span></span>
+          </button>
+          <button aria-pressed="false" data-id="tracks">
+            <svg class="icon" viewBox="0 0 32 32"><path d="M3 22h7c5 0 6-12 11-12h8M3 10h7c5 0 6 12 11 12h8"/><circle cx="23" cy="10" r="3" fill="var(--night)"/><circle cx="9" cy="22" r="3" fill="var(--night)"/></svg>
+            <span><strong>Tracks</strong><span>Follow the handoffs. Three parallel tracks become one at the point where all three must finish.</span></span>
+          </button>
+          <button aria-pressed="false" data-id="bearing">
+            <svg class="icon" viewBox="0 0 32 32"><rect x="4" y="4" width="24" height="6"/><rect x="4" y="22" width="9" height="6"/><rect x="19" y="22" width="9" height="6"/><path d="M9 22V10m14 12V10M9 16h14"/></svg>
+            <span><strong>Bearing</strong><span>Trace dependencies. A change to the highlighted junction can affect everything it supports above.</span></span>
+          </button>
+          <button aria-pressed="false" data-id="chart">
+            <svg class="icon" viewBox="0 0 32 32"><path d="M2 19C5 3 26-2 29 10s-8 8-11 15S0 32 2 19Zm5-1C10 8 24 4 24 12s-6 4-9 10-10 2-8-4Z"/><path d="m11 19 6-5"/></svg>
+            <span><strong>Chart</strong><span>Check marks identify components verified in the source. Dotted lines show connections to investigate.</span></span>
+          </button>
+        </div>
+        <div class="lens">
+          <img src="assets/organism.webp" alt="Three paths converging in the Organism lens" width="1800" height="1200" loading="lazy">
+          <a class="full" aria-label="Enlarge Organism view" href="assets/organism.webp"><svg class="icon" viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg></a>
+        </div>
+      </div>
+      <a class="read" href="https://rschwabco.github.io/tanagra-guide/#read-a-lens">Explore all ten lenses <svg class="icon"><use href="#diagonal"/></svg></a>
+    </section>
+    <section id="get" aria-labelledby="get-title">
+      <canvas id="threads" aria-hidden="true"></canvas>
+      <div class="wrap end">
+        <img src="mark.svg" width="57" height="57" alt="">
+        <h2 id="get-title">Tanagra for Mac</h2>
+        <p>Start with the narrated tour, then open your own project.</p>
+        <a class="pill main" href="https://github.com/rschwabco/get-tanagra/releases/latest/download/Tanagra-arm64.dmg"><svg class="icon"><use href="#apple"/></svg>Download for Mac</a>
+        <div class="requirements">Version 1.2.1 <b>·</b> Apple silicon <b>·</b> macOS 13+</div>
+        <a class="read" href="https://rschwabco.github.io/tanagra-guide/#install-on-mac">Installation instructions <svg class="icon"><use href="#diagonal"/></svg></a>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap">
+    <a class="brand" href="#top"><img src="mark.svg" width="22" height="22" alt="">Tanagra</a>
+    <a href="https://rschwabco.github.io/tanagra-guide/">User guide</a>
+    <a href="https://github.com/rschwabco/get-tanagra/releases/latest">Release notes</a>
+    <a href="https://rschwabco.github.io/tanagra-guide/#agent-connections-and-updates">Agent access</a>
+  </footer>
+  <dialog id="zoom" aria-label="Enlarged lens"><img alt=""><button class="round" type="button" aria-label="Close"><svg class="icon"><use href="#plus"/></svg></button></dialog>
+</body>
+</html>
