@@ -65,9 +65,13 @@ const maximize = $('.maximize', film), notice = $('.film-status', film)
 const action = $('button', notice)
 let movie = $('video', film), resumeTime = 0, waitForFilm
 const filmTemplate = movie.cloneNode(true)
+const alternatePlayer = $('.film-alternate', film), directFilm = $('.film-direct', film)
+let recovery
 
 function filmStatus(message, label, onClick) {
   notice.hidden = !message
+  alternatePlayer.inert = !notice.hidden
+  $('a', notice).hidden = !directFilm.hidden
   $('span', notice).textContent = message || ''
   action.hidden = !label
   action.textContent = label || ''
@@ -80,14 +84,55 @@ function filmSources() {
   return mobile ? [alternate, watch.href] : [watch.href, alternate]
 }
 function releaseFilm() {
+  recovery?.abort()
+  recovery = null
+  directFilm.hidden = alternatePlayer.hidden = true
+  movie.hidden = false
+  filmStatus()
+  movie.onerror = movie.onplay = movie.onwaiting = movie.onplaying = movie.onloadedmetadata = null
   clearTimeout(waitForFilm)
   movie.pause()
   movie.removeAttribute('src')
   movie.load()
 }
+// If WebKit rejects both media URLs, fetch the same film as data. The
+// alternate player loads only on failure, and owns no resources after close.
+async function recoverFilm() {
+  releaseFilm()
+  recovery = new AbortController()
+  const { signal } = recovery
+  const current = () => film.open && !signal.aborted
+  function browserPlayer() {
+    if (!current()) return
+    releaseFilm()
+    const frame = document.createElement('iframe')
+    frame.title = 'Tanagra film'
+    frame.allowFullscreen = true
+    frame.src = watch.href
+    movie.hidden = true
+    directFilm.hidden = false
+    movie.after(frame)
+    recovery = new AbortController()
+    recovery.signal.addEventListener('abort', () => frame.remove())
+    filmStatus()
+  }
+  if (!window.VideoDecoder || !window.AudioContext) return browserPlayer()
+  filmStatus('Loading player…')
+  try {
+    const { prepare } = await import('./assets/film/v1/player.js')
+    if (!current()) return
+    movie.hidden = true
+    alternatePlayer.hidden = directFilm.hidden = false
+    const start = prepare(alternatePlayer, {
+      signal, muted: movie.muted, position: resumeTime,
+      save: time => { resumeTime = time },
+      status: filmStatus, failed: browserPlayer
+    })
+    filmStatus('Ready to watch', 'Play film', start)
+  } catch { browserPlayer() }
+}
 function loadFilm(autoplay, sources = filmSources()) {
-  // Start fresh after a failed request. Never retry a rejected file as a blob
-  // on the same failed decoder, and ignore late events from previous attempts.
+  // Use a fresh media element and ignore late events from earlier attempts.
   const player = filmTemplate.cloneNode(true)
   player.muted = movie.muted
   player.poster = $('.hardware').currentSrc || $('.hardware').src
@@ -95,17 +140,14 @@ function loadFilm(autoplay, sources = filmSources()) {
   releaseFilm()
   movie.replaceWith(player)
   movie = player
-  filmStatus()
-  const current = () => film.open && movie === player
+  const current = () => film.open && movie === player && !recovery
   let requested = autoplay
-  function failed(error) {
+  function failed() {
     if (!current()) return
     clearTimeout(waitForFilm)
     resumeTime = player.currentTime || resumeTime
     if (sources.length > 1) return loadFilm(requested, sources.slice(1))
-    const reason = {2:'Network interrupted.', 3:'Video decoding failed.', 4:'Video source unavailable.'}
-    filmStatus(reason[player.error?.code] || 'Playback failed (' + (error?.name || 'media error') + ').',
-      'Try again', () => loadFilm(true))
+    recoverFilm()
   }
   function playNow() {
     if (!current()) return
@@ -114,7 +156,7 @@ function loadFilm(autoplay, sources = filmSources()) {
     player.play().catch(error => {
       if (!current() || error.name === 'AbortError') return
       if (error.name === 'NotAllowedError') filmStatus('Ready to watch', 'Play film', playNow)
-      else failed(error)
+      else failed()
     })
   }
   // If the browser never reports a failure, let the viewer switch sources
@@ -124,10 +166,7 @@ function loadFilm(autoplay, sources = filmSources()) {
     clearTimeout(waitForFilm)
     waitForFilm = setTimeout(() => {
       if (!current() || player.paused || !notice.hidden || player.readyState >= 3) return
-      filmStatus('Taking longer than expected.', sources.length > 1 ? 'Switch source' : 'Try again', () => {
-        resumeTime = player.currentTime || resumeTime
-        loadFilm(true, sources.length > 1 ? sources.slice(1) : filmSources())
-      })
+      filmStatus('Taking longer than expected.', 'Switch player', failed)
     }, 12000)
   }
   player.onerror = failed
@@ -154,11 +193,11 @@ function expandFilm(expanded) {
 maximize.onclick = async () => {
   if (film.classList.contains('expanded')) return expandFilm(false)
   try {
-    if (movie.readyState && document.fullscreenEnabled && movie.requestFullscreen) {
+    if (!recovery && movie.readyState && document.fullscreenEnabled && movie.requestFullscreen) {
       await movie.requestFullscreen()
       return
     }
-    if (movie.readyState && movie.webkitEnterFullscreen && movie.webkitSupportsFullscreen !== false) {
+    if (!recovery && movie.readyState && movie.webkitEnterFullscreen && movie.webkitSupportsFullscreen !== false) {
       movie.webkitEnterFullscreen()
       return
     }
@@ -174,7 +213,8 @@ function showFilm(autoplay) {
   if (film.open) return
   cancel()
   film.showModal()
-  loadFilm(autoplay)
+  if (new URLSearchParams(location.search).get('player') === 'compat') recoverFilm()
+  else loadFilm(autoplay)
 }
 watch.onclick = event => {
   if (!film.showModal || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
@@ -184,7 +224,7 @@ watch.onclick = event => {
 $('.close-film', film).onclick = () => film.close()
 film.onclick = event => { if (event.target === film) film.close() }
 film.onclose = () => {
-  resumeTime = movie.ended ? 0 : movie.currentTime || resumeTime
+  if (!recovery) resumeTime = movie.ended ? 0 : movie.currentTime || resumeTime
   releaseFilm()
   expandFilm(false)
   if (location.hash === '#film') history.replaceState(null, '', location.pathname + location.search)

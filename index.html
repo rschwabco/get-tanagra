@@ -18,8 +18,8 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/svg+xml" href="mark.svg">
   <link rel="preload" as="font" type="font/woff2" href="assets/inter.woff2" crossorigin>
-  <link rel="stylesheet" href="site.css?v=9a6d34b1f340">
-  <script src="site.js?v=5797c72eb53e" defer></script>
+  <link rel="stylesheet" href="site.css?v=eff289fdbf4b">
+  <script src="site.js?v=a2293a327aa1" defer></script>
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="symbols">
@@ -178,6 +178,7 @@
   <dialog id="film" aria-label="Tanagra film">
     <div class="film-bar">
       <span>Tanagra <span class="runtime">2:28</span></span>
+      <a class="film-direct" href="assets/tanagra.mp4" hidden>Open directly</a>
       <button class="round maximize" type="button" aria-label="Maximize film" title="Maximize film">
         <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
           <path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/>
@@ -190,6 +191,23 @@
       <video controls playsinline preload="none" data-mobile="assets/tanagra-720p.mp4" data-stream="assets/film/v1/film.m3u8" aria-label="Tanagra, a film about understanding software">
         <track kind="captions" srclang="en" label="English" src="assets/tanagra-en.vtt">
       </video>
+      <div class="film-alternate" hidden>
+        <canvas width="1280" height="720" aria-label="Tanagra film"></canvas>
+        <div class="film-caption" hidden></div>
+        <div class="film-controls">
+          <button type="button" class="film-toggle" aria-label="Play film"><svg class="icon"><use href="#play"/></svg></button>
+          <span class="film-time">0:00</span>
+          <input type="range" aria-label="Film position" min="0" max="148" step="0.1" value="0">
+          <button type="button" class="film-cc" aria-label="English captions" aria-pressed="false">CC</button>
+          <button type="button" class="film-mute" aria-label="Mute film">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 4 6 9H3v6h3l6 5z"/>
+              <path d="M16 8q4 4 0 8m3-11q7 7 0 14"/>
+              <path d="m16 9 6 6m0-6-6 6"/>
+            </svg>
+          </button>
+        </div>
+      </div>
       <div class="film-status" role="status" hidden>
         <span></span>
         <button class="pill" type="button" hidden>Play film</button>
