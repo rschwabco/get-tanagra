@@ -59,11 +59,12 @@ enlarge.onclick = e => {
 }
 dialog.onclick = e => { if (e.target === dialog || e.target.closest('button')) dialog.close() }
 
-// Load the film only when the dialog opens. Keep the original MP4 as a direct link.
-const film = $('#film'), watch = $('.film-link'), movie = $('video', film)
+// Keep the original MP4 link usable without JavaScript and in a separate tab.
+const film = $('#film'), watch = $('.film-link')
 const maximize = $('.maximize', film), notice = $('.film-status', film)
 const action = $('button', notice)
-let download, localFilm, resumeTime = 0, playRequested = false
+let movie = $('video', film), resumeTime = 0, waitForFilm
+const filmTemplate = movie.cloneNode(true)
 
 function filmStatus(message, label, onClick) {
   notice.hidden = !message
@@ -72,67 +73,78 @@ function filmStatus(message, label, onClick) {
   action.textContent = label || ''
   action.onclick = label ? onClick : null
 }
-function playFilm() {
-  const source = movie.src
-  playRequested = true
-  filmStatus()
-  movie.play().catch(error => {
-    if (!film.open || movie.src !== source || download || movie.error || error.name === 'AbortError') return
-    if (error.name === 'NotAllowedError') filmStatus('Ready to watch', 'Play film', playFilm)
-    else recoverFilm()
-  })
-}
-function loadFilm(autoplay) {
-  playRequested = autoplay
-  filmStatus()
-  movie.preload = autoplay ? 'auto' : 'metadata'
-  movie.src = matchMedia('(pointer: coarse), (max-width: 740px)').matches || navigator.connection?.saveData
-    ? movie.dataset.mobile : watch.href
-  if (autoplay) playFilm()
+function filmSources() {
+  const mobile = matchMedia('(pointer: coarse), (max-width: 740px)').matches || navigator.connection?.saveData
+  const adaptive = movie.canPlayType('application/vnd.apple.mpegurl') || movie.canPlayType('application/x-mpegURL')
+  const alternate = adaptive ? movie.dataset.stream : movie.dataset.mobile
+  return mobile ? [alternate, watch.href] : [watch.href, alternate]
 }
 function releaseFilm() {
-  download?.abort()
-  download = null
+  clearTimeout(waitForFilm)
   movie.pause()
   movie.removeAttribute('src')
   movie.load()
-  if (localFilm) URL.revokeObjectURL(localFilm)
-  localFilm = null
 }
-
-// Some in-app players fail while streaming byte ranges. Retry once using a
-// complete, locally seekable copy, without navigating away from the dialog.
-async function recoverFilm() {
-  if (!film.open || download) return
-  if (localFilm) return filmStatus('Couldn’t play this copy.', 'Try again', retryFilm)
-  resumeTime = movie.currentTime || resumeTime
-  const request = download = new AbortController()
-  filmStatus('Retrying playback…')
-  try {
-    const response = await fetch(movie.dataset.mobile, {signal: request.signal})
-    if (!response.ok) throw new Error('Film unavailable')
-    const blob = await response.blob()
-    if (request.signal.aborted) return
-    localFilm = URL.createObjectURL(blob)
-    movie.src = localFilm
-    filmStatus()
-    if (playRequested) playFilm()
-  } catch {
-    if (!request.signal.aborted) filmStatus('Couldn’t load the film.', 'Try again', retryFilm)
-  } finally {
-    if (download === request) download = null
-  }
-}
-movie.addEventListener('error', recoverFilm)
-movie.addEventListener('loadedmetadata', () => {
-  if (resumeTime > 0 && resumeTime < movie.duration) movie.currentTime = resumeTime
-  resumeTime = 0
-})
-movie.addEventListener('play', () => { playRequested = true })
-movie.addEventListener('playing', () => filmStatus())
-function retryFilm() {
+function loadFilm(autoplay, sources = filmSources()) {
+  // Start fresh after a failed request. Never retry a rejected file as a blob
+  // on the same failed decoder, and ignore late events from previous attempts.
+  const player = filmTemplate.cloneNode(true)
+  player.muted = movie.muted
+  player.poster = $('.hardware').currentSrc || $('.hardware').src
+  player.preload = autoplay ? 'auto' : 'metadata'
   releaseFilm()
-  loadFilm(true)
+  movie.replaceWith(player)
+  movie = player
+  filmStatus()
+  const current = () => film.open && movie === player
+  let requested = autoplay
+  function failed(error) {
+    if (!current()) return
+    clearTimeout(waitForFilm)
+    resumeTime = player.currentTime || resumeTime
+    if (sources.length > 1) return loadFilm(requested, sources.slice(1))
+    const reason = {2:'Network interrupted.', 3:'Video decoding failed.', 4:'Video source unavailable.'}
+    filmStatus(reason[player.error?.code] || 'Playback failed (' + (error?.name || 'media error') + ').',
+      'Try again', () => loadFilm(true))
+  }
+  function playNow() {
+    if (!current()) return
+    requested = true
+    filmStatus()
+    player.play().catch(error => {
+      if (!current() || error.name === 'AbortError') return
+      if (error.name === 'NotAllowedError') filmStatus('Ready to watch', 'Play film', playNow)
+      else failed(error)
+    })
+  }
+  // If the browser never reports a failure, let the viewer switch sources
+  // without waiting indefinitely or losing their place on a slow connection.
+  function checkDelay() {
+    if (!current() || !requested || !notice.hidden) return
+    clearTimeout(waitForFilm)
+    waitForFilm = setTimeout(() => {
+      if (!current() || player.paused || !notice.hidden || player.readyState >= 3) return
+      filmStatus('Taking longer than expected.', sources.length > 1 ? 'Switch source' : 'Try again', () => {
+        resumeTime = player.currentTime || resumeTime
+        loadFilm(true, sources.length > 1 ? sources.slice(1) : filmSources())
+      })
+    }, 12000)
+  }
+  player.onerror = failed
+  player.onloadedmetadata = () => {
+    if (!current()) return
+    if (resumeTime > 0 && resumeTime < player.duration) player.currentTime = resumeTime
+    resumeTime = 0
+  }
+  player.onplay = () => { requested = true; checkDelay() }
+  player.onwaiting = checkDelay
+  player.onplaying = () => {
+    if (!current()) return
+    clearTimeout(waitForFilm)
+    filmStatus()
+  }
+  player.src = sources[0]
+  if (autoplay) playNow()
 }
 
 function expandFilm(expanded) {
@@ -162,7 +174,6 @@ function showFilm(autoplay) {
   if (film.open) return
   cancel()
   film.showModal()
-  movie.poster = $('.hardware').currentSrc || $('.hardware').src
   loadFilm(autoplay)
 }
 watch.onclick = event => {
