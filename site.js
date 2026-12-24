@@ -59,33 +59,123 @@ enlarge.onclick = e => {
 }
 dialog.onclick = e => { if (e.target === dialog || e.target.closest('button')) dialog.close() }
 
-// Keep the narrated film independent of the scroll-controlled model. Only a
-// deliberate play or a direct film link loads the full-resolution video.
+// Load the film only when the dialog opens. Keep the original MP4 as a direct link.
 const film = $('#film'), watch = $('.film-link'), movie = $('video', film)
+const maximize = $('.maximize', film), notice = $('.film-status', film)
+const action = $('button', notice)
+let download, localFilm, resumeTime = 0, playRequested = false
+
+function filmStatus(message, label, onClick) {
+  notice.hidden = !message
+  $('span', notice).textContent = message || ''
+  action.hidden = !label
+  action.textContent = label || ''
+  action.onclick = label ? onClick : null
+}
+function playFilm() {
+  const source = movie.src
+  playRequested = true
+  filmStatus()
+  movie.play().catch(error => {
+    if (!film.open || movie.src !== source || download || movie.error || error.name === 'AbortError') return
+    if (error.name === 'NotAllowedError') filmStatus('Ready to watch', 'Play film', playFilm)
+    else recoverFilm()
+  })
+}
+function loadFilm(autoplay) {
+  playRequested = autoplay
+  filmStatus()
+  movie.preload = autoplay ? 'auto' : 'metadata'
+  movie.src = matchMedia('(pointer: coarse), (max-width: 740px)').matches || navigator.connection?.saveData
+    ? movie.dataset.mobile : watch.href
+  if (autoplay) playFilm()
+}
+function releaseFilm() {
+  download?.abort()
+  download = null
+  movie.pause()
+  movie.removeAttribute('src')
+  movie.load()
+  if (localFilm) URL.revokeObjectURL(localFilm)
+  localFilm = null
+}
+
+// Some in-app players fail while streaming byte ranges. Retry once using a
+// complete, locally seekable copy, without navigating away from the dialog.
+async function recoverFilm() {
+  if (!film.open || download) return
+  if (localFilm) return filmStatus('Couldn’t play this copy.', 'Try again', retryFilm)
+  resumeTime = movie.currentTime || resumeTime
+  const request = download = new AbortController()
+  filmStatus('Retrying playback…')
+  try {
+    const response = await fetch(movie.dataset.mobile, {signal: request.signal})
+    if (!response.ok) throw new Error('Film unavailable')
+    const blob = await response.blob()
+    if (request.signal.aborted) return
+    localFilm = URL.createObjectURL(blob)
+    movie.src = localFilm
+    filmStatus()
+    if (playRequested) playFilm()
+  } catch {
+    if (!request.signal.aborted) filmStatus('Couldn’t load the film.', 'Try again', retryFilm)
+  } finally {
+    if (download === request) download = null
+  }
+}
+movie.addEventListener('error', recoverFilm)
+movie.addEventListener('loadedmetadata', () => {
+  if (resumeTime > 0 && resumeTime < movie.duration) movie.currentTime = resumeTime
+  resumeTime = 0
+})
+movie.addEventListener('play', () => { playRequested = true })
+movie.addEventListener('playing', () => filmStatus())
+function retryFilm() {
+  releaseFilm()
+  loadFilm(true)
+}
+
+function expandFilm(expanded) {
+  film.classList.toggle('expanded', expanded)
+  maximize.title = maximize.ariaLabel = expanded ? 'Restore film' : 'Maximize film'
+}
+maximize.onclick = async () => {
+  if (film.classList.contains('expanded')) return expandFilm(false)
+  try {
+    if (movie.readyState && document.fullscreenEnabled && movie.requestFullscreen) {
+      await movie.requestFullscreen()
+      return
+    }
+    if (movie.readyState && movie.webkitEnterFullscreen && movie.webkitSupportsFullscreen !== false) {
+      movie.webkitEnterFullscreen()
+      return
+    }
+  } catch { /* Restricted web views can still fill the available viewport. */ }
+  if (film.open) expandFilm(true)
+}
+film.addEventListener('cancel', event => {
+  if (!film.classList.contains('expanded')) return
+  event.preventDefault()
+  expandFilm(false)
+})
 function showFilm(autoplay) {
   if (film.open) return
   cancel()
   film.showModal()
-  if (!movie.src || movie.error) {
-    $('p', film).hidden = true
-    movie.poster = $('.hardware').currentSrc || $('.hardware').src
-    movie.src = watch.href
-  }
-  if (movie.ended) movie.currentTime = 0
-  if (autoplay) movie.play().catch(() => {}) // native controls remain available
-  else movie.preload = 'metadata'
+  movie.poster = $('.hardware').currentSrc || $('.hardware').src
+  loadFilm(autoplay)
 }
 watch.onclick = event => {
   if (!film.showModal || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
   event.preventDefault()
   showFilm(true)
 }
-movie.addEventListener('error', () => { $('p', film).hidden = false })
-film.onclick = event => {
-  if (event.target === film || event.target.closest('button')) film.close()
-}
+$('.close-film', film).onclick = () => film.close()
+film.onclick = event => { if (event.target === film) film.close() }
 film.onclose = () => {
-  movie.pause()
+  resumeTime = movie.ended ? 0 : movie.currentTime || resumeTime
+  releaseFilm()
+  expandFilm(false)
   if (location.hash === '#film') history.replaceState(null, '', location.pathname + location.search)
   wake()
 }
